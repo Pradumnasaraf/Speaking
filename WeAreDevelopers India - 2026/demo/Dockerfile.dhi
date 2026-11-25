@@ -1,0 +1,13 @@
+# Build stage: the dev variant has npm and a shell
+FROM dhi.io/node:22-dev AS build
+WORKDIR /app
+COPY app/package.json app/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY app/server.js ./
+
+# Runtime stage: no shell, no npm, runs as non-root
+FROM dhi.io/node:22
+WORKDIR /app
+COPY --from=build /app /app
+EXPOSE 3000
+CMD ["node", "server.js"]
